@@ -195,6 +195,30 @@ tsND+97h9r73S+UTOhepQTDB
         self.assertEqual(cert.validity_start.minute, 0)
         self.assertEqual(cert.validity_start.second, 0)
 
+    def test_get_template_data(self):
+        extensions = [{"name": "nsComment", "value": "profile", "critical": False}]
+        ca = self._create_ca(
+            organizational_unit_name="Network Operations",
+            extensions=extensions,
+        )
+        self.assertEqual(
+            ca.get_template_data(),
+            {
+                "key_length": "2048",
+                "digest": "sha256",
+                "country_code": "IT",
+                "state": "RM",
+                "city": "Rome",
+                "organization_name": "OpenWISP",
+                "organizational_unit_name": "Network Operations",
+                "email": "test@test.com",
+                "extensions": extensions,
+            },
+        )
+        template_data = ca.get_template_data()
+        template_data["extensions"][0]["value"] = "changed"
+        self.assertEqual(ca.extensions[0]["value"], "profile")
+
     def test_import_cert(self):
         ca = Ca(name="ImportTest")
         ca.certificate = self.import_ca_certificate

@@ -1,4 +1,5 @@
 import uuid
+from copy import deepcopy
 from datetime import datetime, timedelta
 
 import swapper
@@ -91,6 +92,18 @@ class BaseX509(models.Model):
     Abstract Cert class, shared between Ca and Cert
     """
 
+    template_fields = (
+        "key_length",
+        "digest",
+        "country_code",
+        "state",
+        "city",
+        "organization_name",
+        "organizational_unit_name",
+        "email",
+        "extensions",
+    )
+
     name = models.CharField(max_length=64)
     notes = models.TextField(blank=True)
     key_length = models.CharField(
@@ -156,6 +169,15 @@ class BaseX509(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_template_data(self):
+        """
+        Returns reusable generation defaults without instance-specific state.
+        """
+        return {
+            field_name: deepcopy(getattr(self, field_name))
+            for field_name in self.template_fields
+        }
 
     def clean_fields(self, *args, **kwargs):
         # importing existing certificate
